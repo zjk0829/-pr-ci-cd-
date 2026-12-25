@@ -1,10 +1,10 @@
 // 学历显示规则：把数据库里存的学历原文，换算成页面上显示的标签。
 // 简化自公司仓库 packages/contracts/src/education-requirement.ts 的 presentableEducation。
 //
-// ⚠️ 这里故意保留了 issue #27452 的 bug：档位表从「高中」开始，没有「初中」，
-//    所以学历写「初中」的岗位，页面上学历会显示为空。你的任务就是修好它。
+// issue #27452：档位表补上「初中」，学历写「初中」的岗位不再显示为空。
 
 const displayLevels = [
+  ["初中", /初中/u],
   ["高中", /高中/u],
   ["中专", /中专|中技/u],
   ["大专", /大专|专科/u],
@@ -25,5 +25,6 @@ export function presentableEducation(value) {
   const matched = displayLevels.filter(([, pattern]) => pattern.test(text)).map(([label]) => label);
   if (matched.length === 0) return unlimitedEducationPattern.test(text) ? "不限" : null;
   if (matched.length === 1 && /(?:及|或)?以上/u.test(text)) return `${matched[0]}及以上`;
+  if (matched.length === 1 && /初中(?:学历|文化)?(?:及|或)?以下/u.test(text)) return "初中及以下";
   return matched.join("/");
 }
