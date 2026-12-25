@@ -1,0 +1,17 @@
+name: CI
+
+# 每次 push 到任意分支、以及每个 PR，都自动跑测试
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 运行测试
+        run: node --test

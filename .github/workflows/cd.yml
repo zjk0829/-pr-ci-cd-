@@ -1,0 +1,42 @@
+name: CD
+
+# 只有代码进入 main（PR 合并）后才部署到 GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 部署前再跑一遍测试
+        run: node --test
+      - name: 组装网站
+        run: |
+          mkdir -p dist
+          cp site/* dist/
+          cp src/education.js dist/
+          echo "${GITHUB_SHA::7} · $(date -u '+%Y-%m-%d %H:%M UTC')" > dist/version.txt
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
